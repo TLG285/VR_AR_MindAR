@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -29,18 +30,45 @@
 </head>
 
 <body>
+    <button id="butonulMeu" style="position: absolute; z-index: 100; top: 20px; left: 20px; padding: 10px;">Animație și
+        Culoare</button>
     <a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiScanning: yes;" color-space="sRGB"
         renderer="colorManagement: true; physicallyCorrectLights: true; logarithmicDepthBuffer: true" embedded
         vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false"
         loading-screen="dotsColor:white; backgroundColor:black;">
+        <a-entity light="type: ambient; intensity: 1.8;"></a-entity>
+        <a-entity light="type: directional; intensity: 1.0;" position="1 1 1"></a-entity>
         <a-assets>
             <a-asset-item id="model" src="./model.glb"></a-asset-item>
         </a-assets>
         <a-camera position="0 0 0" look-controls="enabled:false" near="0.01" far="1000"></a-camera>
         <a-entity mindar-image-target="targetIndex:0">
-            <a-gltf-model src="#model" position="0 0 0" rotation="0 0 0" scale></a-gltf-model>
+            <a-gltf-model id="modelAnimat" src="#model" position="0 0 0" rotation="0 0 0" scale></a-gltf-model>
         </a-entity>
     </a-scene>
+
+    <script>
+        document.getElementById('butonulMeu').addEventListener('click', function () {
+            let model = document.getElementById('modelAnimat');
+            model.setAttribute('animation', 'property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear');
+            // 1. Pornește animația atașată
+            model.setAttribute('animation-mixer', 'clip: *');
+            // 2. Schimbă culoarea modelului (ex: în roșu)
+            let mesh = model.getObject3D('mesh');
+            if (mesh) {
+                mesh.traverse(function (node) {
+                    if (node.isMesh) {
+                        node.material.color.setHex(0xffff00);
+                        // Adăugăm și o tentă de auto-iluminare ca să fie și mai vizibil
+                        if (node.material.emissive) {
+                            node.material.emissive.setHex(0x333300);
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
 </body>
 
 </html>
